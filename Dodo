@@ -1,0 +1,83 @@
+-- ========================================
+-- SISTEMA DE GERENCIAMENTO DE CAFETERIA
+-- Autor: [Seu Nome]
+-- Data: 19/10/2025
+-- ========================================
+
+-- Criar banco de dados
+CREATE DATABASE IF NOT EXISTS cafeteria_db;
+USE cafeteria_db;
+
+-- ========================================
+-- TABELA: produtos
+-- Descrição: Armazena informações sobre os produtos vendidos na cafeteria
+-- ========================================
+CREATE TABLE produtos (
+    id_produto INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    descricao TEXT,
+    preco DECIMAL(10, 2) NOT NULL,
+    categoria VARCHAR(50) NOT NULL,
+    estoque INT NOT NULL DEFAULT 0,
+    data_cadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ========================================
+-- TABELA: pedidos
+-- Descrição: Registra os pedidos realizados pelos clientes
+-- ========================================
+CREATE TABLE pedidos (
+    id_pedido INT AUTO_INCREMENT PRIMARY KEY,
+    id_produto INT NOT NULL,
+    nome_cliente VARCHAR(100) NOT NULL,
+    quantidade INT NOT NULL,
+    valor_total DECIMAL(10, 2) NOT NULL,
+    data_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status_pedido VARCHAR(20) DEFAULT 'pendente',
+    FOREIGN KEY (id_produto) REFERENCES produtos(id_produto)
+);
+
+-- ========================================
+-- INSERÇÃO DE DADOS: produtos
+-- ========================================
+INSERT INTO produtos (nome, descricao, preco, categoria, estoque) VALUES
+('Café Expresso', 'Café expresso tradicional 50ml', 5.50, 'Bebidas Quentes', 100),
+('Cappuccino', 'Cappuccino cremoso com chocolate', 8.00, 'Bebidas Quentes', 80),
+('Pão de Queijo', 'Pão de queijo mineiro tradicional', 4.00, 'Salgados', 50);
+
+-- ========================================
+-- INSERÇÃO DE DADOS: pedidos
+-- ========================================
+INSERT INTO pedidos (id_produto, nome_cliente, quantidade, valor_total, status_pedido) VALUES
+(1, 'João Silva', 2, 11.00, 'concluído'),
+(2, 'Maria Santos', 1, 8.00, 'pendente'),
+(3, 'Pedro Oliveira', 3, 12.00, 'em preparo');
+
+-- ========================================
+-- CONSULTAS ÚTEIS PARA VERIFICAÇÃO
+-- ========================================
+
+-- Listar todos os produtos
+SELECT * FROM produtos;
+
+-- Listar todos os pedidos com informações do produto
+SELECT 
+    p.id_pedido,
+    p.nome_cliente,
+    pr.nome AS produto,
+    p.quantidade,
+    p.valor_total,
+    p.status_pedido,
+    p.data_pedido
+FROM pedidos p
+INNER JOIN produtos pr ON p.id_produto = pr.id_produto;
+
+-- Relatório de vendas por produto
+SELECT 
+    pr.nome AS produto,
+    COUNT(p.id_pedido) AS total_pedidos,
+    SUM(p.quantidade) AS quantidade_vendida,
+    SUM(p.valor_total) AS receita_total
+FROM pedidos p
+INNER JOIN produtos pr ON p.id_produto = pr.id_produto
+GROUP BY pr.id_produto, pr.nome;
